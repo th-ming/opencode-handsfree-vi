@@ -4,6 +4,7 @@ const { createDraftHandoff } = require("../lib/draft-handoff");
 const { rmsToLevel } = require("../lib/meter");
 const { isIdleExpired } = require("../lib/conversation-idle");
 const { createNoiseFloor } = require("../lib/noise-floor");
+const { adaptiveSilenceMs, BARGE_CONFIRM_MS } = require("../lib/realtime");
 
 /** How often the driver reads the microphone level. */
 const TICK_MS = 40;
@@ -16,7 +17,7 @@ const VOICE_LEVEL = 0.22;
  */
 const ECHO_VOICE_LEVEL = 0.4;
 /** Voiced time needed to interrupt a spoken reply. */
-const BARGE_MS = 600;
+const BARGE_MS = BARGE_CONFIRM_MS;
 /** Voiced silence that resets the barge-in accumulator. */
 const BARGE_QUIET_MS = 1500;
 /** Silence after which the reply gets its volume back. */
@@ -400,7 +401,7 @@ function createConversation(rt, deps) {
             wasPlaying = false;
         }
 
-        if (!playing && heard && now - lastVoice >= rt.settings.get().conversation.silenceMs) {
+        if (!playing && heard && now - lastVoice >= adaptiveSilenceMs(rt.settings.get().conversation.silenceMs, turnVoiceMs)) {
             finishTurn();
             return;
         }
