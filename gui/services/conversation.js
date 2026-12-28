@@ -5,6 +5,8 @@ const { rmsToLevel } = require("../lib/meter");
 const { isIdleExpired } = require("../lib/conversation-idle");
 const { createNoiseFloor } = require("../lib/noise-floor");
 const { adaptiveSilenceMs, BARGE_CONFIRM_MS } = require("../lib/realtime");
+const { fillerDue, parseCompanionEvent } = require("../lib/duplex");
+const { writeConversation } = require("../lib/flags");
 
 /** How often the driver reads the microphone level. */
 const TICK_MS = 40;
@@ -58,6 +60,11 @@ function createConversation(rt, deps) {
     let lastActivityAt = 0;
     let closing = false;
     let lastTickAt = 0;
+    let sentAt = 0;
+    let fillerSpoken = false;
+    let companionSeq = 0;
+    let companionPollAt = 0;
+    let companionPolling = false;
 
     function setPhase(value) {
         if (phaseValue === value) return;
@@ -137,6 +144,8 @@ function createConversation(rt, deps) {
         const target = currentTarget();
         if (target && target.draft) draftTurnPending = true;
         setPhase("transcribing");
+        sentAt = rt.System.Now();
+        fillerSpoken = false;
         closing = true;
         const trim = voiceStart ? { startAt: voiceStart, endAt: voiceLast } : null;
         void dictation.stopTurn(trim, () => {
@@ -197,6 +206,26 @@ function createConversation(rt, deps) {
         halt();
     }
 
+    function pollCompanion(now) {
+        const c = rt.settings.get().conversation;
+        if (!c.companionWake || companionPolling || now < companionPollAt) return;
+        companionPollAt = now + 2000;
+        companionPolling = true;
+        void rt.Http.FetchAsync({ url: String(c.companionURL || "").replace(/\/$/, "") + "/event?after=" + companionSeq, method: "GET", timeout: 2 })
+            .then((r) => {
+                const ev = r && r.ok ? parseCompanionEvent(r.json, companionSeq) : null;
+                if (!ev) return;
+                companionSeq = ev.seq;
+                if (ev.type === "wake") {
+                    const target = currentTarget();
+                    if (target && target.id) writeConversation(rt, target.id, true);
+                    start();
+                }
+            })
+            .catch(() => {})
+            .finally(() => { companionPolling = false; });
+    }
+
     function tick() {
         const tickNow = rt.System.Now();
         const deltaMs =
@@ -204,9 +233,15 @@ function createConversation(rt, deps) {
         lastTickAt = tickNow;
         // Conversation off and nothing engaged: no target/flags work at 25 Hz.
         if (!runningValue && engaged.size === 0) {
+            pollCompanion(tickNow);
             if (phaseValue !== "idle") setPhase("idle");
             return;
         }
+        if (fillerDue({ sentAt, now: tickNow, enabled: rt.settings.get().conversation.thinkingFiller !== false, speaking: speech.speaking(), already: fillerSpoken })) {
+            fillerSpoken = true;
+            void speech.acknowledge(rt.I18n.T("status.thinkingFiller"));
+        }
+        if (speech.speaking()) sentAt = 0;
         const target = currentTarget();
         if (!target) {
             pause();

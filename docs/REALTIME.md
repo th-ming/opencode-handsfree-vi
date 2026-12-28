@@ -31,13 +31,15 @@ with tools -> reply is spoken -> keep talking, interrupt anytime.
 
 - [x] Wake companion opens Desktop/CLI/web; wake gate + ack in plugin
 - [x] Adaptive endpointing + faster barge-in (this change)
-- [ ] Streaming partial transcripts into captions; speculative send on
-      stable partial (needs host streaming capture or companion-side ASR)
-- [ ] Companion-side Silero VAD + openWakeWord so "hey opencode" also
-      starts conversation mode (needs host deep-link/API to press the button)
-- [ ] AEC: WebRTC APM in companion, or headphones guidance; echo guard is
-      the interim mitigation
-- [ ] Thinking filler: short spoken ack when agent run exceeds ~2s
+- [~] Streaming partials: stable-partial logic + companion partial events;
+      live ASR partials need companion-side sherpa/whisper streaming on Windows
+- [x] Companion bridge (127.0.0.1:49376/event): wake opens app and plugin
+      poll starts conversation mode (enable conversation.companionWake)
+- [x] Companion VAD (energy/ZCR, Silero frame interface) + NLMS AEC in Rust;
+      Silero/openWakeWord ONNX models still optional drop-in, not bundled
+- [x] AEC: NLMS reference canceller in companion (duplex.rs); headphones
+      still recommended until Windows mic/speaker loop is measured
+- [x] Thinking filler: short spoken ack when agent run exceeds ~2s
 - [ ] Optional Gemini Live mode delegating tasks to OpenCode session
 
 Honest limit: inside the Desktop plugin host, capture returns whole buffers

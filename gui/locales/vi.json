@@ -179,6 +179,7 @@
   "status.conversationBlocked": "Bỏ qua lượt này: ô soạn đang có văn bản",
   "status.wakeHeard": "Đang nghe…",
   "status.wakeAck": "Ừm, đang nghe",
+  "status.thinkingFiller": "Ừm, đang làm đây",
   "status.idleStopped": "Đã tắt nghe vì im lặng lâu",
   "status.nothingToRepeat": "Chưa có gì để đọc lại",
   "status.rateChanged": "Tốc độ đọc {{rate}}x",

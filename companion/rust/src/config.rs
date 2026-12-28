@@ -20,6 +20,7 @@ pub struct Config {
     pub web_url: String,
     pub confidence: f64,
     pub cooldown_seconds: u64,
+    pub bridge_port: u16,
 }
 
 impl Default for Config {
@@ -32,6 +33,7 @@ impl Default for Config {
             web_url: DEFAULT_WEB_URL.to_string(),
             confidence: 0.6,
             cooldown_seconds: 10,
+            bridge_port: 49376,
         }
     }
 }
@@ -105,6 +107,7 @@ pub fn parse_config(json: &str) -> Config {
     if let Some(cooldown) = number_field(json, "cooldownSeconds") {
         config.cooldown_seconds = cooldown as u64;
     }
+    if let Some(port) = number_field(json, "bridgePort") { config.bridge_port = port as u16; }
     config
 }
 

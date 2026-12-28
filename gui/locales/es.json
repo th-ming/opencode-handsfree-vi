@@ -179,6 +179,7 @@
   "status.conversationBlocked": "Turno descartado: hay texto escrito en el compositor",
   "status.wakeHeard": "Escuchando…",
   "status.wakeAck": "Ajá, te escucho",
+  "status.thinkingFiller": "Mm, trabajando en ello",
   "status.idleStopped": "Conversación detenida tras el silencio",
   "status.nothingToRepeat": "Aún no hay nada que repetir",
   "status.rateChanged": "Velocidad de lectura {{rate}}x",

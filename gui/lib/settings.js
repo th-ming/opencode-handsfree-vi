@@ -31,6 +31,9 @@ const DEFAULT_SETTINGS = {
         noiseGuard: true,
         /** Margin above the noise floor, 1 (sensitive) to 5 (strict). */
         noiseStrength: 2,
+        thinkingFiller: true,
+        companionWake: false,
+        companionURL: "http://127.0.0.1:49376",
     },
     transcribe: {
         inputDevice: "",

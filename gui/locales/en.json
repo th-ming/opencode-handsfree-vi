@@ -179,6 +179,7 @@
   "status.conversationBlocked": "Turn skipped: the composer has text",
   "status.wakeHeard": "Listening…",
   "status.wakeAck": "Mm-hmm, listening",
+  "status.thinkingFiller": "Mm, working on it",
   "status.idleStopped": "Conversation stopped after silence",
   "status.nothingToRepeat": "Nothing to repeat yet",
   "status.rateChanged": "Speaking rate {{rate}}x",

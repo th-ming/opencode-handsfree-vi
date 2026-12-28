@@ -79,4 +79,4 @@ function setVoice(rt, session, enabled) {
     rt.Toast.Info(rt.I18n.T(enabled ? "status.voiceOn" : "status.voiceOff"));
 }
 
-module.exports = { readFlags, setFlag, toggleFlag, setVoice };
+module.exports = { readFlags, setFlag, toggleFlag, setVoice, writeConversation };

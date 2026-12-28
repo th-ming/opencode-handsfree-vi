@@ -12,12 +12,17 @@
 
 mod audio;
 mod config;
+mod duplex;
 mod phrase;
 mod sha256;
 
 use config::{parse_config, Config, Target};
 use std::path::PathBuf;
 use std::process::Command;
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 fn config_path() -> PathBuf {
@@ -197,6 +202,23 @@ fn main() {
         config.phrases.join(", "),
         config.target
     );
+    // Bridge: plugin polls /event?after=N; wake increments seq so
+    // "hey opencode" opens the app AND starts conversation mode in-plugin.
+    let wake_seq = Arc::new(AtomicU64::new(0));
+    {
+        let seq = wake_seq.clone();
+        let port = config.bridge_port;
+        std::thread::spawn(move || {
+            let Ok(listener) = TcpListener::bind(("127.0.0.1", port)) else { return };
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { continue };
+                let mut buf = [0u8; 1024];
+                let _ = stream.read(&mut buf);
+                let body = format!("{{\"seq\":{},\"type\":\"wake\"}}", seq.load(Ordering::SeqCst));
+                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}", body.len(), body);
+            }
+        });
+    }
     let mut last_launch: Option<Instant> = None;
     loop {
         let Some((heard, confidence)) = recognize_once(&config.phrases) else {
@@ -220,6 +242,7 @@ fn main() {
         }
         last_launch = Some(Instant::now());
         println!("Heard '{heard}' ({confidence:.2}) - launching");
+        wake_seq.fetch_add(1, Ordering::SeqCst);
         launch(&config);
     }
 }
