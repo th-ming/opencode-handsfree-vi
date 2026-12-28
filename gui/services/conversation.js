@@ -251,6 +251,10 @@ function createConversation(rt, deps) {
 
         // Continue listening only in the session created for this first turn.
         if (runningValue && draftTurnPending && handoff.take(target.id)) {
+            // The draft just became a real session: persist conversation on it,
+            // or the flag check below (stored/default, both off for a fresh
+            // session) would halt the conversation after the first turn.
+            if (target.id) writeConversation(rt, target.id, true);
             engaged.delete(runOwner);
             engaged.add(key);
             runOwner = key;

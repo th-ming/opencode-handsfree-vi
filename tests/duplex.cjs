@@ -19,3 +19,19 @@ test("companionWake has a Settings toggle and locales",()=>{
  const settings=fs.readFileSync(path.resolve(__dirname,"../gui/lib/settings.js"),"utf8");
  assert.match(settings,/companionWake: false/);
 });
+
+test("companion wake draft defaults conversation/input on, sessions untouched",()=>{
+ const load=(file)=>{const mm={exports:{}};vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"..",file),"utf8"),{module:mm,console});return mm.exports;};
+ const {readFlags}=load("gui/lib/flags.js");
+ const mk=(companionWake,stored={})=>({settings:{get:()=>({defaultInput:false,defaultOutput:false,conversation:{default:false,companionWake}})},voice:{Get:()=>stored}});
+ const draft={id:"",draft:true};
+ // Regression: wake lands in a new draft with every default off; plugin refused to listen.
+ assert.deepEqual({...readFlags(mk(true),draft)},{conversation:true,input:true,output:true});
+ assert.deepEqual({...readFlags(mk(false),draft)},{conversation:false,input:false,output:false});
+ // Existing sessions are not force-enabled, and an explicit off stays off.
+ assert.deepEqual({...readFlags(mk(true),{id:"ses_1",draft:false})},{conversation:false,input:false,output:false});
+ assert.deepEqual({...readFlags(mk(true,{conversation:false,input:false,output:false}),{id:"ses_1",draft:false})},{conversation:false,input:false,output:false});
+ // Draft-to-session handoff persists conversation on the created session.
+ const conv=fs.readFileSync(path.resolve(__dirname,"../gui/services/conversation.js"),"utf8");
+ assert.match(conv,/handoff\.take\(target\.id\)\) \{[\s\S]{0,400}writeConversation\(rt, target\.id, true\)/);
+});

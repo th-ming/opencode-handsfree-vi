@@ -10,7 +10,14 @@ function readFlags(rt, sessionOrId) {
     const id = typeof sessionOrId === "string" ? sessionOrId : sessionOrId && sessionOrId.id;
     const stored = draft || !id ? {} : rt.voice.Get(id) || {};
     const settings = rt.settings.get();
-    const conversation = stored.conversation ?? settings.conversation.default;
+    // A companion wake lands in a brand-new draft, which has no session id to
+    // store per-session flags on yet. With companionWake on, drafts therefore
+    // default conversation (and with it input/output) to enabled; otherwise
+    // start() and dictation refuse to listen in exactly the chat the wake
+    // just opened. Existing sessions keep their stored/default flags.
+    const conversation =
+        stored.conversation ??
+        (settings.conversation.default || (draft && settings.conversation.companionWake === true));
     return {
         conversation,
         input: conversation || (stored.input ?? settings.defaultInput),

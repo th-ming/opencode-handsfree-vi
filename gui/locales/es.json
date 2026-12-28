@@ -77,7 +77,7 @@
   "settings.conversation.wakeAck": "Confirmación hablada al activar",
   "settings.conversation.wakeAck.description": "Dice un breve 'ajá, te escucho' cuando se oye solo la frase de activación.",
   "settings.conversation.companionWake": "El oyente de activación inicia la conversación",
-  "settings.conversation.companionWake.description": "Cuando el oyente en segundo plano oye 'hey opencode' y abre OpenCode, inicia también el modo conversación automáticamente. Requiere el oyente en marcha; el plugin consulta su puente local en 127.0.0.1:49376.",
+  "settings.conversation.companionWake.description": "Cuando el oyente en segundo plano oye 'hey opencode' y abre OpenCode, inicia también el modo conversación automáticamente. Los chats nuevos abiertos así empiezan con la conversación y la entrada de voz activadas. Requiere el oyente en marcha; el plugin consulta su puente local en 127.0.0.1:49376.",
   "settings.conversation.idleTimeout": "Dejar de escuchar tras silencio (minutos)",
   "settings.conversation.idleTimeout.description": "La conversación suelta el micrófono tras estos minutos de silencio. 0 sigue escuchando. Reiníciala desde el control o el oyente de activación.",
   "settings.conversation.noiseGuard": "Nivel de ruido adaptativo",

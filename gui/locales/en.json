@@ -77,7 +77,7 @@
   "settings.conversation.wakeAck": "Spoken wake acknowledgement",
   "settings.conversation.wakeAck.description": "Say a short 'mm-hmm, listening' when the wake phrase is heard on its own.",
   "settings.conversation.companionWake": "Wake companion starts conversation",
-  "settings.conversation.companionWake.description": "When the background wake companion hears 'hey opencode' and opens OpenCode, also start conversation mode automatically. Requires the companion running; the plugin polls its local bridge at 127.0.0.1:49376.",
+  "settings.conversation.companionWake.description": "When the background wake companion hears 'hey opencode' and opens OpenCode, also start conversation mode automatically. New chats opened this way start with conversation and voice input on. Requires the companion running; the plugin polls its local bridge at 127.0.0.1:49376.",
   "settings.conversation.idleTimeout": "Stop listening after silence (minutes)",
   "settings.conversation.idleTimeout.description": "Conversation stops holding the microphone after this many silent minutes. 0 keeps listening. Start it again from the control or the wake listener.",
   "settings.conversation.noiseGuard": "Adaptive noise floor",

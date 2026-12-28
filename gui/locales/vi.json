@@ -77,7 +77,7 @@
   "settings.conversation.wakeAck": "Giọng xác nhận khi đánh thức",
   "settings.conversation.wakeAck.description": "Đọc ngắn 'ừm, đang nghe' khi chỉ nghe thấy từ đánh thức.",
   "settings.conversation.companionWake": "Chương trình nền tự bật hội thoại",
-  "settings.conversation.companionWake.description": "Khi chương trình nghe nền nghe 'hey opencode' và mở OpenCode, tự bật luôn chế độ hội thoại. Cần chương trình nền đang chạy; plugin kiểm tra cầu nối cục bộ 127.0.0.1:49376.",
+  "settings.conversation.companionWake.description": "Khi chương trình nghe nền nghe 'hey opencode' và mở OpenCode, tự bật luôn chế độ hội thoại. Chat mới mở theo cách này sẽ bật sẵn hội thoại và đầu vào giọng nói. Cần chương trình nền đang chạy; plugin kiểm tra cầu nối cục bộ 127.0.0.1:49376.",
   "settings.conversation.idleTimeout": "Tự tắt nghe sau im lặng (phút)",
   "settings.conversation.idleTimeout.description": "Hội thoại thả micro sau số phút im lặng này. 0 là nghe mãi. Bật lại từ nút điều khiển hoặc chương trình nghe nền.",
   "settings.conversation.noiseGuard": "Mức ồn nền tự thích ứng",
