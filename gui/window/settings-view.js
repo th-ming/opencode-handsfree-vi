@@ -661,6 +661,16 @@ function createSettingsView(rt, deps) {
                         draft.conversation.wakeAck = value;
                     }),
             }),
+            controls.switchRow(rt, {
+                id: "voice-conversation-companion-wake",
+                title: rt.I18n.T("settings.conversation.companionWake"),
+                description: rt.I18n.T("settings.conversation.companionWake.description"),
+                checked: s.conversation.companionWake === true,
+                onChange: (value) =>
+                    updateSettings((draft) => {
+                        draft.conversation.companionWake = value;
+                    }),
+            }),
             controls.numberRow(rt, {
                 id: "voice-conversation-idle-timeout",
                 title: rt.I18n.T("settings.conversation.idleTimeout"),

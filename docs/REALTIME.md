@@ -34,7 +34,7 @@ with tools -> reply is spoken -> keep talking, interrupt anytime.
 - [~] Streaming partials: stable-partial logic + companion partial events;
       live ASR partials need companion-side sherpa/whisper streaming on Windows
 - [x] Companion bridge (127.0.0.1:49376/event): wake opens app and plugin
-      poll starts conversation mode (enable conversation.companionWake)
+      poll starts conversation mode (Settings toggle "Wake companion starts conversation", conversation.companionWake)
 - [x] Companion VAD (energy/ZCR, Silero frame interface) + NLMS AEC in Rust;
       Silero/openWakeWord ONNX models still optional drop-in, not bundled
 - [x] AEC: NLMS reference canceller in companion (duplex.rs); headphones
