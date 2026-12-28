@@ -32,6 +32,7 @@ async function inspectAudio(audio, cancelled) {
         if (cancelled()) return null;
         const end = Math.min(info.dataLength, offset + AUDIO_SCAN_CHUNK_BYTES);
         peak = Math.max(peak, scanPeak(audio, info, offset, end));
+        if (peak >= MIN_PEAK) break; // only compared against MIN_PEAK downstream
         if (end < info.dataLength) await yieldToHost();
     }
     if (cancelled()) return null;
@@ -50,7 +51,7 @@ function createDictation(rt, deps) {
     let mode = null;
     let recordingToast = null;
     let recording = false;
-    let working = false;
+    let workingCount = 0;
     let level = 0;
     let starting = false;
     let startSeq = 0;
@@ -95,7 +96,7 @@ function createDictation(rt, deps) {
     function cancel() {
         generation++;
         turns.clear();
-        working = false;
+        workingCount = 0;
         discardCapture();
     }
 
@@ -112,7 +113,7 @@ function createDictation(rt, deps) {
     }
 
     async function start(nextMode, barge) {
-        if (handle || starting || (working && nextMode !== "conversation")) return false;
+        if (handle || starting || (workingCount > 0 && nextMode !== "conversation")) return false;
         const resolved = resolveTarget(rt);
         if (!resolved) return false;
         if (!readFlags(rt, resolved).input) {
@@ -254,7 +255,7 @@ function createDictation(rt, deps) {
             currentMode === "conversation" ||
             Boolean(session && readFlags(rt, session).conversation);
 
-        working = true;
+        workingCount++;
         stateChanged();
 
         try {
@@ -364,7 +365,7 @@ function createDictation(rt, deps) {
             else rt.Toast.Error(rt.I18n.T("status.transcribeFailed"), String(error));
         } finally {
             if (gen === generation) {
-                working = false;
+                workingCount = Math.max(0, workingCount - 1);
                 stateChanged();
             }
         }
@@ -374,15 +375,15 @@ function createDictation(rt, deps) {
     rt.voice.Changed.Connect((sessionId) => {
         if (!target || target.draft || target.id !== sessionId) return;
         if (readFlags(rt, sessionId).input) return;
-        if (recording || working) cancel();
+        if (recording || workingCount > 0) cancel();
     });
     rt.Disposing.Connect(() => cancel());
 
     return {
         recording: () => recording,
         queueFull: () => turns.full(),
-        working: () => working,
-        active: () => recording || working,
+        working: () => workingCount > 0,
+        active: () => recording || workingCount > 0,
         level: () => level,
         alive: () => Boolean(handle && handle.Recording()),
         captureStartedAt: () => capturedAt,

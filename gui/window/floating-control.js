@@ -10,6 +10,7 @@ const { createOrbPixels, renderOrb } = require("../lib/orb-render");
 const { renderControl, WAVE_BARS } = require("./control-pill");
 
 const TICK_MS = 16;
+const IDLE_TICK_MS = 250;
 // The orb is drawn in JS, so keep each frame small and leisurely: the Psychoscript
 // VM aborts a run that stays busy past 250 ms without awaiting.
 const ORB_SIZE = 32;
@@ -53,6 +54,7 @@ function registerFloatingControl(rt, deps) {
     let dragOrigin = null;
     let moved = false;
     let cachedState = null;
+    let lastStateCheck = 0;
 
     function current(props) {
         let target = resolveTarget(rt);
@@ -147,6 +149,17 @@ function registerFloatingControl(rt, deps) {
         const dt = Math.max(0, Math.min(0.1, (now - lastTick) / 1000));
         lastTick = now;
         const previousState = cachedState?.info.state;
+        const animating =
+            previousState === "recording" ||
+            previousState === "voice" ||
+            previousState === "processing" ||
+            previousState === "armed" ||
+            previousState === "listening" ||
+            Math.abs((STATE_WIDTH[previousState] || STATE_WIDTH.idle) - displayWidth) >= 0.08 ||
+            Math.abs(widthVelocity) >= 0.08;
+        // Idle/hidden/playing only need state polling 4x/s, not 62.5x/s.
+        if (!animating && cachedState && now - lastStateCheck < IDLE_TICK_MS) return;
+        lastStateCheck = now;
         cachedState = current();
         const info = cachedState.info;
         if (!info.visible) {

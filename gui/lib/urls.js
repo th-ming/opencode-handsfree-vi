@@ -8,8 +8,10 @@ function endpoint(base, path) {
  * in the userinfo or the query string never reach the log file.
  */
 function safeURL(value) {
-    const match = /^([a-z][a-z0-9+.-]*:\/\/[^/?#]+)([^?#]*)/i.exec(String(value || ""));
-    return match ? `${match[1]}${match[2]}` : "(unparseable URL)";
+    const match = /^([a-z][a-z0-9+.-]*:\/\/)(?:[^/?#]*@)?([^/?#]+)([^?#]*)/i.exec(
+        String(value || "")
+    );
+    return match ? `${match[1]}${match[2]}${match[3]}` : "(unparseable URL)";
 }
 
 module.exports = { endpoint, safeURL };

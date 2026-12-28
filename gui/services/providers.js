@@ -13,9 +13,13 @@ function createProviders(rt) {
     let list = [];
     let loading = false;
     let loaded = false;
+    let reloadPending = false;
 
     async function load() {
-        if (loading) return;
+        if (loading) {
+            reloadPending = true;
+            return;
+        }
         loading = true;
         try {
             const [providerResponse, integrationResponse] = await Promise.all([
@@ -58,12 +62,16 @@ function createProviders(rt) {
             }
             next.sort((a, b) => a.name.localeCompare(b.name));
             list = next;
+            loaded = true;
         } catch (error) {
             rt.Console.Warn("voice: could not list OpenCode providers", String(error));
         }
         loading = false;
-        loaded = true;
         rt.refresh();
+        if (reloadPending) {
+            reloadPending = false;
+            void load();
+        }
     }
 
     function find(providerID) {

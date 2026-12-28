@@ -54,15 +54,24 @@ function blocks(text) {
   flush();
   return out;
 }
-function readableUrl(value) {
-  return value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^mailto:/i, "").replace(/[?#].*$/, "").replace(/[.,;:!?]+$/, "").replace(/\./g, " punto ").replace(/\//g, " barra ").replace(/@/g, " arroba ").replace(/-/g, " guion ").replace(/_/g, " guion bajo ").replace(/\s+/g, " ").trim();
+const URL_WORDS = {
+  en: { dot: "dot", slash: "slash", at: "at", dash: "dash", underscore: "underscore" },
+  es: { dot: "punto", slash: "barra", at: "arroba", dash: "guion", underscore: "guion bajo" },
+  vi: { dot: "chấm", slash: "gạch chéo", at: "a còng", dash: "gạch ngang", underscore: "gạch dưới" }
+};
+function urlWords(locale) {
+  return URL_WORDS[String(locale || "en").slice(0, 2).toLowerCase()] || URL_WORDS.en;
+}
+function readableUrl(value, locale) {
+  const w = urlWords(locale);
+  return value.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^mailto:/i, "").replace(/[?#].*$/, "").replace(/[.,;:!?]+$/, "").replace(/\./g, ` ${w.dot} `).replace(/\//g, ` ${w.slash} `).replace(/@/g, ` ${w.at} `).replace(/-/g, ` ${w.dash} `).replace(/_/g, ` ${w.underscore} `).replace(/\s+/g, " ").trim();
 }
 function collectLabels(text) {
   const labels = /* @__PURE__ */ new Set();
   for (const match of text.matchAll(/^[ \t]{0,3}\[([^\]]+)\]:[ \t]*\S+/gm)) labels.add(match[1]);
   return labels;
 }
-function speakable(block, labels) {
+function speakable(block, labels, locale) {
   let text = block;
   text = text.replace(/`([^`\n]*)`/g, (_, code) => ` ${code} `);
   text = text.replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, "$1");
@@ -90,13 +99,13 @@ function speakable(block, labels) {
   text = text.replace(/(?<![\w])_([^_\n]+)_(?![\w])/g, "$1");
   text = text.replace(/:[a-z0-9_+-]+:/g, " ");
   text = text.replace(/\[\^[^\]]+\]/g, " ");
-  text = text.replace(/<([^\s<>@]+@[^\s<>]+)>/g, (_, mail) => ` ${readableUrl(mail)} `);
+  text = text.replace(/<([^\s<>@]+@[^\s<>]+)>/g, (_, mail) => ` ${readableUrl(mail, locale)} `);
   text = text.replace(
     /<(?:https?:\/\/|mailto:)[^>]*>/g,
-    (whole) => ` ${readableUrl(whole.slice(1, -1))} `
+    (whole) => ` ${readableUrl(whole.slice(1, -1), locale)} `
   );
-  text = text.replace(/\b(?:https?:\/\/|www\.)[^\s<>()]+/g, (url) => readableUrl(url));
-  text = text.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, (mail) => readableUrl(mail));
+  text = text.replace(/\b(?:https?:\/\/|www\.)[^\s<>()]+/g, (url) => readableUrl(url, locale));
+  text = text.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, (mail) => readableUrl(mail, locale));
   text = text.replace(/<[^>]+>/g, " ");
   text = text.replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, name) => ENTITIES[name] ?? " ");
   text = text.replace(/[[\]]/g, " ");
@@ -105,7 +114,7 @@ function speakable(block, labels) {
   if (!text) return "";
   return TERMINAL.test(text) ? text : `${text}.`;
 }
-function plainText(markdown) {
+function plainText(markdown, locale) {
   const labels = collectLabels(markdown);
   let text = markdown;
   text = text.replace(/```[\s\S]*?```/g, "\n");
@@ -113,7 +122,7 @@ function plainText(markdown) {
   text = text.replace(/^(?: {4,}|\t+)(?![ \t]*(?:[-*+]|\d+[.)])[ \t]).*$/gm, "");
   text = text.replace(/^[ \t]{0,3}\[[^\]]+\]:[ \t]*\S+.*$/gm, "");
   text = text.replace(/^[ \t]{0,3}\[\^[^\]]+\]:.*$/gm, "");
-  return blocks(readableTables(text)).map((block) => speakable(block, labels)).filter(Boolean).join(" ");
+  return blocks(readableTables(text)).map((block) => speakable(block, labels, locale)).filter(Boolean).join(" ");
 }
 function chunk(text, max) {
   const parts = [];

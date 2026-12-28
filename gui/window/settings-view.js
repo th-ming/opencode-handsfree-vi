@@ -210,6 +210,7 @@ function createSettingsView(rt, deps) {
         const outputSections = [];
         const conversationSections = [];
 
+        if (state.tab === "input") {
         // Input: engine, model and behavior.
         const inputRows = [
             controls.selectRow(rt, {
@@ -395,6 +396,8 @@ function createSettingsView(rt, deps) {
             )
         );
 
+        }
+        if (state.tab === "output") {
         // Output: engine, voice and behavior.
         const outputRows = [
             controls.selectRow(rt, {
@@ -590,6 +593,8 @@ function createSettingsView(rt, deps) {
             )
         );
 
+        }
+        if (state.tab === "experimental") {
         // Experimental conversation settings.
         const conversationRows = [
             controls.switchRow(rt, {
@@ -799,6 +804,7 @@ function createSettingsView(rt, deps) {
             ),
         ];
 
+        }
         const visibleSections =
             state.tab === "output"
                 ? outputSections
@@ -819,7 +825,7 @@ function createSettingsView(rt, deps) {
                 .join("|");
             return view.Memo(
                 "voice-settings",
-                `${rt.changed.Version()}|${rt.settings.version()}|${editorVersion}|${rt.I18n.Locale().id}|${providers.list().length}|${state.deviceOptions.length}|${state.tab}`,
+                `${rt.changed.Version()}|${rt.settings.version()}|${editorVersion}|${rt.I18n.Locale().id}|${providers.list().map((p) => p.id).join(",")}|${state.deviceOptions.map((d) => d.value).join(",")}|${state.tab}`,
                 () => render(view)
             );
         },

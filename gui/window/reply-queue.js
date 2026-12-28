@@ -1,5 +1,6 @@
 /** How often a held reply checks whether the microphone released the turn. */
 const FLUSH_MS = 200;
+const MAX_HELD = 8;
 
 /**
  * Holds replies that become ready while the user is recording or taking a turn in a
@@ -26,7 +27,9 @@ function createReplyQueue(rt, speech, busy) {
             void speech.speak(text, id);
             return;
         }
+        if (id !== undefined && held.some((reply) => reply.id === id)) return;
         held.push({ text, id });
+        while (held.length > MAX_HELD) held.shift();
         if (timer === undefined) timer = setInterval(drain, FLUSH_MS);
     };
 

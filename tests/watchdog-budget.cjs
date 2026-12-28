@@ -66,7 +66,7 @@ test("chunked peak scanning matches a full WAV inspection", () => {
     assert.equal(chunked, full);
 });
 
-test("long conversation turns yield while scanning and still reach transcription", async () => {
+test("long loud turns early-exit the peak scan and still reach transcription", async () => {
     const task = { wait: () => (yields++, Promise.resolve()) };
     let yields = 0;
     const { createDictation } = loadCommonJs("gui/services/dictation.js", {}, { task });
@@ -110,8 +110,8 @@ test("long conversation turns yield while scanning and still reach transcription
     });
     assert.equal(await dictation.listen(), true);
     await dictation.stopTurn();
-    for (let i = 0; i < 6 && transcribed.length === 0; i++) await flush();
-    assert.ok(yields > 0, "the peak scan yielded to the host");
+    for (let i = 0; i < 50 && delivered.length === 0; i++) await flush();
+    assert.equal(yields, 0, "peak found in first slice: scan yields no further slices");
     assert.equal(transcribed.length, 1);
     assert.equal(delivered.length, 1);
     assert.equal(delivered[0][1], "largo");

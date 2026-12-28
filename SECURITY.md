@@ -2,12 +2,12 @@
 
 ## Supported versions
 
-Only the latest `0.2.x` release receives security fixes. The `0.2.x` line targets OpenCode Desktop 2.6.4+ (plugin contract `1.22`). Desktop 2.5.x users are served by the frozen `0.1.1` legacy line (`legacy-2.5` branch / `legacy` npm tag); it does not receive active security updates, so upgrading to Desktop 2.6.4+ is recommended.
+Only the latest `0.3.x` release receives security fixes. The `0.3.x` line targets OpenCode Desktop 2.6.4+ (plugin contract `1.22`). Desktop 2.5.x users are served by the frozen `0.1.1` legacy line (`legacy-2.5` branch / `legacy` npm tag); it does not receive active security updates, so upgrading to Desktop 2.6.4+ is recommended.
 
 ## Reporting a vulnerability
 
 Use GitHub's private vulnerability reporting: **Security → Advisories → Report a vulnerability** on
-<https://github.com/antmarpen/OpenCode-HandsFree/security/advisories/new>.
+<https://github.com/th-ming/opencode-handsfree-vi/security/advisories/new>.
 
 Do not open a public issue for a security problem, and never include API keys, tokens, audio recordings or personal paths in a report.
 

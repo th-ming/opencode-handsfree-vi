@@ -5,7 +5,6 @@ const { validNoiseStrength } = require("./noise-floor");
 const DEFAULT_SETTINGS = {
     controlColor: DEFAULT_CONTROL_COLOR,
     controlInk: DEFAULT_CONTROL_INK,
-    controlTextColor: "#ffffff",
     inputEngine: "local",
     outputEngine: "local",
     autoSend: false,

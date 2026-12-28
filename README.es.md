@@ -2,7 +2,7 @@
 
 Voz bidireccional manos libres para **OpenCode Desktop 2.6.4+**: plugin GUI nativo Psychoscript y pequeña mitad servidor. Las instalaciones antiguas de Desktop 2.5.x usan la versión legacy congelada `0.1.1`.
 
-[![CI](https://github.com/antmarpen/OpenCode-HandsFree/actions/workflows/ci.yml/badge.svg)](https://github.com/antmarpen/OpenCode-HandsFree/actions)
+[![CI](https://github.com/th-ming/opencode-handsfree-vi/actions/workflows/ci.yml/badge.svg)](https://github.com/th-ming/opencode-handsfree-vi/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![OpenCode Desktop](https://img.shields.io/badge/OpenCode-Desktop-blue)](https://opencode.ai)
 
@@ -30,7 +30,7 @@ El plugin sigue Versionado Semántico y mantiene dos líneas de versión mientra
 
 | Línea | OpenCode Desktop | Rama | Tag de npm | Instalación |
 | --- | --- | --- | --- | --- |
-| `0.2.x` (actual) | 2.6.4+ | `main` | `latest` | `opencode plugin add opencode-handsfree@latest` |
+| `0.3.x` (actual) | 2.6.4+ | `main` | `latest` | `opencode plugin add opencode-handsfree@latest` |
 | `0.1.x` (mantenimiento) | 2.5.x | `legacy-2.5` | `legacy` | `opencode plugin add opencode-handsfree@legacy` |
 
 - El salto de `0.1.x` a `0.2.x` corresponde al cambio de formato de plugin: Desktop 2.5.x carga el bundle legacy Electron/Solid, mientras que Desktop 2.6.4+ carga el plugin Psychoscript desde `gui/` (`plugin.toml`). Una sola versión de npm no puede exponer ambos formatos porque `./gui-experimental` solo puede resolver a un destino.
@@ -87,7 +87,7 @@ Reinicia OpenCode Desktop tras la primera instalación.
 Para desarrollar en 2.6+, carga `gui/` directamente en una build de desarrollo o con recarga en caliente de Rune:
 
 ```powershell
-git clone https://github.com/antmarpen/OpenCode-HandsFree.git
+git clone https://github.com/th-ming/opencode-handsfree-vi.git
 cd opencode-handsfree
 npm ci
 npm run dev
@@ -237,7 +237,7 @@ La ruta en la nube asume el contrato de OpenAI `/audio/transcriptions` y `/audio
 - La API de captura del host devuelve un buffer por parada y limita la captura (120 s manual, 300 s conversación); el bucle de conversación reinicia capturas entre turnos.
 - whisper.cpp local necesita una shell del SO (`powershell.exe` o `/bin/sh`) y `base64` en POSIX porque Psychoscript no tiene API para escribir ficheros temporales. Solo se ha probado la ruta de Windows.
 - Los ajustes y claves de API de la legacy `0.1.1` no se migran al plugin 2.6.4+; vuelve a configurarlos tras actualizar.
-- La misma versión del paquete npm no puede cargar la GUI en ambas generaciones de escritorio: `0.1.x` es la línea legacy congelada para Desktop 2.5.x en `legacy-2.5`, y `0.2.x` es la línea para Desktop 2.6.4+ en `main`. Los usuarios de Desktop 2.5.x deben fijar `opencode-handsfree@0.1.x` o usar el tag `legacy`.
+- La misma versión del paquete npm no puede cargar la GUI en ambas generaciones de escritorio: `0.1.x` es la línea legacy congelada para Desktop 2.5.x en `legacy-2.5`, y `0.3.x` es la línea para Desktop 2.6.4+ en `main`. Los usuarios de Desktop 2.5.x deben fijar `opencode-handsfree@0.1.x` o usar el tag `legacy`.
 - El modo conversación con altavoces puede oír su propia voz; usa auriculares para interrumpir hablando.
 - Las voces locales dependen del sistema: SAPI/`System.Speech` en Windows, `say` en macOS, `espeak-ng`/`spd-say` en Linux. Solo se ha probado la ruta de Windows.
 

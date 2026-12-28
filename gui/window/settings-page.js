@@ -63,10 +63,25 @@ function registerSettingsPage(rt, deps) {
     }
 
     function bindText(editor, apply) {
+        let timer;
+        let pending;
+        const flush = () => {
+            if (timer !== undefined) clearTimeout(timer);
+            timer = undefined;
+            if (pending === undefined) return;
+            const text = pending;
+            pending = undefined;
+            rt.settings.update((draft) => apply(draft, text));
+        };
         editor.Changed.Connect((text) => {
-            rt.settings.update((draft) => apply(draft, String(text || "")));
+            pending = String(text || "");
+            if (timer !== undefined) clearTimeout(timer);
+            timer = setTimeout(flush, 400);
         });
-        const commit = () => rt.refresh();
+        const commit = () => {
+            flush();
+            rt.refresh();
+        };
         editor.FocusChanged.Connect((focused) => {
             if (focused === false) commit();
         });

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `safeURL` now strips URL userinfo, so embedded credentials cannot reach the log.
+- Idle floating-control polling drops from 62.5 Hz to 4 Hz and the conversation driver early-exits when off; settings build only the active tab and text edits persist debounced (flushed on blur/submit).
+- Peak scanning stops once the audibility threshold is passed; conversation voice timing uses measured tick deltas; overlapping captures use a working counter; held replies are capped/deduped; provider loading no longer reports loaded after an error.
+- Spoken URLs use the active locale's words (vi/en/es) instead of always Spanish.
+- Removed dead pill/meter code and the unused `controlTextColor` setting; docs/badges point at this repository and the 0.3.x line.
+
 ## [0.3.2] - 2026-12-23
 
 ### Fixed

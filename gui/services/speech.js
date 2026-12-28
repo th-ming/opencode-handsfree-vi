@@ -148,7 +148,7 @@ function createSpeech(rt, credentials) {
     }
 
     async function perform(text, id, ticket, remember = true) {
-        const clean = plainText(text);
+        const clean = plainText(text, rt.I18n.Locale ? rt.I18n.Locale().id : "en");
         if (!clean) return;
 
         currentID = id;

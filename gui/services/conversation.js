@@ -56,6 +56,7 @@ function createConversation(rt, deps) {
     let opening = false;
     let lastActivityAt = 0;
     let closing = false;
+    let lastTickAt = 0;
 
     function setPhase(value) {
         if (phaseValue === value) return;
@@ -196,6 +197,15 @@ function createConversation(rt, deps) {
     }
 
     function tick() {
+        const tickNow = rt.System.Now();
+        const deltaMs =
+            lastTickAt > 0 ? Math.max(0, Math.min(1000, tickNow - lastTickAt)) : TICK_MS;
+        lastTickAt = tickNow;
+        // Conversation off and nothing engaged: no target/flags work at 25 Hz.
+        if (!runningValue && engaged.size === 0) {
+            if (phaseValue !== "idle") setPhase("idle");
+            return;
+        }
         const target = currentTarget();
         if (!target) {
             pause();
@@ -360,14 +370,14 @@ function createConversation(rt, deps) {
                 turnVoiceMs = 0;
                 voiceStartAt = now;
             }
-            turnVoiceMs += TICK_MS;
+            turnVoiceMs += deltaMs;
             voiceLastAt = now;
             lastVoice = now;
             lastActivityAt = now;
         }
 
         if (playing && voiced) {
-            voiceMs += TICK_MS;
+            voiceMs += deltaMs;
             // The reply quiets down at the first sound, so it never covers the first word; a
             // burst like a cough brings the volume back as soon as the sound stops.
             if (!ducked) {
