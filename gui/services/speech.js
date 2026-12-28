@@ -39,6 +39,7 @@ const DUCKED_VOLUME = 0.3;
  */
 function createSpeech(rt, credentials) {
     let generation = 0;
+    /** @type {Promise<void>} */
     let queue = Promise.resolve();
     let speaking = false;
     let lastError = "";
@@ -148,7 +149,7 @@ function createSpeech(rt, credentials) {
     }
 
     async function perform(text, id, ticket, remember = true) {
-        const clean = plainText(text, rt.I18n.Locale ? rt.I18n.Locale().id : "en");
+        const clean = plainText(text);
         if (!clean) return;
 
         currentID = id;
@@ -262,7 +263,7 @@ function createSpeech(rt, credentials) {
         }
         const ticket = generation;
         const job = queue.then(() => (ticket === generation ? perform(text, id, ticket) : undefined));
-        queue = job.catch(() => {});
+        queue = job.then(() => {}, () => {});
         return job;
     }
 
@@ -280,7 +281,7 @@ function createSpeech(rt, credentials) {
             await perform(text, id, ticket, false);
             return true;
         });
-        queue = job.catch(() => false);
+        queue = job.then(() => {}, () => {});
         return job;
     }
 
